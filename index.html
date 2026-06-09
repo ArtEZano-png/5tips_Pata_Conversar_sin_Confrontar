@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Me la juego por la vida · 5 tips para conversar sin confrontar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  /* ============ Paleta Zafiro ASTERIA (Sistema Operativo Vivo ALPHA) ============ */
+  :root{
+    --zafiro:#0F52BA;        /* zafiro primario */
+    --noche:#082567;         /* azul noche, fondo */
+    --acero:#4682B4;         /* azul acero */
+    --acero-claro:#B0C4DE;   /* acero claro */
+    --fantasma:#F9F8FF;      /* blanco fantasma, texto/tarjetas */
+    --coral:#FF6B6B;         /* coral, herida */
+    --turquesa:#4ECDC4;      /* turquesa, despertar */
+    --oro:#FFD700;           /* oro, acción */
+    --pizarra:#708090;       /* pizarra */
+
+    --acento:var(--oro);     /* acento del momento (cambia por JS) */
+    --acento-suave:rgba(255,215,0,.16);
+
+    --radio:18px;
+    --sombra:0 18px 40px -18px rgba(0,0,0,.65);
+    --max:480px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--fantasma);
+    background:
+      radial-gradient(120% 80% at 80% -10%, #14387f 0%, transparent 55%),
+      radial-gradient(120% 90% at -10% 110%, #0a2a73 0%, transparent 50%),
+      linear-gradient(160deg,#082567 0%,#0c2f7a 55%,#082567 100%);
+    background-attachment:fixed;
+    min-height:100%;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  body::before{ /* textura de puntos sutil, como las piezas de campaña */
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(176,196,222,.10) 1px, transparent 1.4px);
+    background-size:22px 22px;mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);
+  }
+
+  .app{position:relative;z-index:1;max-width:var(--max);margin:0 auto;min-height:100vh;
+       display:flex;flex-direction:column;padding:0 18px 120px}
+
+  /* ============ Tipografía ============ */
+  .display{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;
+           line-height:.92;letter-spacing:.01em}
+  .eyebrow{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;
+           color:var(--oro);display:flex;align-items:center;gap:.5em;justify-content:center}
+  .eyebrow::before,.eyebrow::after{content:"✦";color:var(--oro);font-size:.7em;opacity:.9}
+  .quote-key{color:var(--oro);font-weight:700}
+
+  /* ============ Header / progreso de momentos ============ */
+  header.top{position:sticky;top:0;z-index:30;padding:14px 0 10px;
+    background:linear-gradient(180deg,#082567 65%,rgba(8,37,103,0));backdrop-filter:blur(2px)}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.02em}
+  .brand .pacto{font-family:'Anton';font-size:1.15rem;letter-spacing:.06em}
+  .brand .h{font-size:.58rem;letter-spacing:.2em;color:var(--acero-claro);margin-top:-2px}
+  .dove{width:30px;height:30px;flex:none}
+  .sound-btn{appearance:none;border:1px solid rgba(176,196,222,.35);background:rgba(255,255,255,.04);
+    color:var(--acero-claro);width:38px;height:38px;border-radius:50%;font-size:1rem;cursor:pointer;
+    display:grid;place-items:center;transition:.2s}
+  .sound-btn.on{color:var(--oro);border-color:var(--oro);box-shadow:0 0 0 4px var(--acento-suave)}
+
+  .steps{display:flex;gap:6px;margin-top:12px}
+  .step-dot{flex:1;height:5px;border-radius:99px;background:rgba(176,196,222,.22);overflow:hidden}
+  .step-dot span{display:block;height:100%;width:0;background:var(--acento);transition:width .5s ease}
+  .step-dot.done span{width:100%}
+  .step-dot.active span{width:100%;animation:fill .6s ease}
+  @keyframes fill{from{width:0}}
+  .step-label{margin-top:7px;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--acero-claro);font-weight:700;text-align:center}
+
+  /* ============ Pantallas ============ */
+  main{flex:1;padding-top:6px}
+  .screen{display:none;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1.hero{font-size:clamp(2.7rem,15vw,3.6rem);margin:.1em 0}
+  h1.hero .l1{color:var(--fantasma)}
+  h1.hero .l2{color:var(--oro)}
+  h1.hero .l3{color:var(--fantasma)}
+  .sub{color:var(--acero-claro);font-weight:500;margin:14px 2px;font-size:1.02rem}
+
+  .card{background:linear-gradient(180deg,#0c2f7e,#0a2a72);border:1px solid rgba(176,196,222,.16);
+    border-radius:var(--radio);padding:18px;box-shadow:var(--sombra)}
+  .card + .card{margin-top:14px}
+
+  .central{border:2px solid var(--acento);border-radius:var(--radio);padding:18px;margin-top:18px;
+    position:relative;background:rgba(15,82,186,.18)}
+  .central .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--acento);color:var(--noche);font-weight:800;font-size:.68rem;letter-spacing:.12em;
+    padding:5px 14px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+  .central p{font-family:'Anton';text-transform:uppercase;font-size:1.45rem;line-height:1.05;text-align:center;
+    letter-spacing:.005em;padding-top:6px}
+  .central .star{color:var(--acento)}
+
+  /* listas de subpuntos (estilo infografía: icono + título + texto) */
+  .point{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;
+    background:var(--fantasma);color:var(--noche)}
+  .point + .point{margin-top:12px}
+  .ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff}
+  .ic svg{width:24px;height:24px}
+  .point h4{font-size:.92rem;font-weight:800;letter-spacing:.01em;margin-bottom:2px}
+  .point p{font-size:.86rem;color:#23314f;font-weight:500;line-height:1.4}
+
+  /* ============ Tarjetas de los 5 tips (acordeón) ============ */
+  .tip{border-radius:var(--radio);overflow:hidden;border:1px solid rgba(176,196,222,.18);
+    background:linear-gradient(180deg,#0c2f7e,#0a2a72)}
+  .tip + .tip{margin-top:12px}
+  .tip-head{display:flex;align-items:center;gap:14px;padding:16px;cursor:pointer;width:100%;
+    background:none;border:0;color:inherit;text-align:left;font-family:inherit}
+  .tip-num{font-family:'Anton';font-size:1.5rem;color:var(--noche);background:var(--oro);
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .tip-title{flex:1}
+  .tip-title .k{display:block;font-family:'Anton';text-transform:uppercase;font-size:1.18rem;line-height:.95;color:var(--fantasma)}
+  .tip-title .s{display:block;font-size:.78rem;color:var(--oro);font-weight:600;margin-top:3px}
+  .chev{transition:transform .35s;color:var(--acero-claro)}
+  .tip.open .chev{transform:rotate(180deg)}
+  .tip-body{max-height:0;overflow:hidden;transition:max-height .45s ease}
+  .tip-body-inner{padding:0 16px 16px}
+
+  /* ============ Ciencia ============ */
+  .sci{display:flex;gap:13px;padding:15px;border-radius:14px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(176,196,222,.14)}
+  .sci + .sci{margin-top:11px}
+  .sci .who{flex:none;width:44px;height:44px;border-radius:12px;background:var(--acento);color:var(--noche);
+    font-family:'Anton';font-size:.8rem;display:grid;place-items:center;text-align:center;line-height:.9}
+  .sci h4{font-size:.95rem;font-weight:800;margin-bottom:3px}
+  .sci p{font-size:.85rem;color:var(--acero-claro);font-weight:500}
+  .sci p b{color:var(--fantasma)}
+
+  /* ============ Corazón / latido (firma) ============ */
+  .heart-wrap{display:grid;place-items:center;margin:6px 0 4px}
+  .heart{width:124px;height:124px;filter:drop-shadow(0 10px 24px rgba(255,107,107,.35))}
+  .heart .beat-path{stroke:var(--fantasma);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:120;stroke-dashoffset:120;animation:beatline 2.4s ease-in-out infinite}
+  @keyframes beatline{0%{stroke-dashoffset:120}40%{stroke-dashoffset:0}70%{stroke-dashoffset:0}100%{stroke-dashoffset:-120}}
+  .heart-pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}18%{transform:scale(1.06)}34%{transform:scale(1)}}
+  .slogan{font-family:'Anton';text-transform:uppercase;text-align:center;font-size:1.6rem;line-height:1;
+    color:var(--fantasma);margin-top:6px}
+  .slogan b{color:var(--coral)}
+
+  /* ============ Formulario / compromiso ============ */
+  label.fld{display:block;margin-top:16px}
+  label.fld .lab{font-weight:700;font-size:.9rem;margin-bottom:7px;display:block}
+  .hint{font-size:.78rem;color:var(--acero-claro);margin-top:5px}
+  textarea,input[type=date]{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(176,196,222,.3);
+    color:var(--fantasma);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:.95rem;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 4px var(--acento-suave)}
+  textarea::placeholder{color:#8aa0c7}
+  input[type=date]{color-scheme:dark}
+
+  .tip-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{appearance:none;border:1px solid rgba(176,196,222,.35);background:rgba(255,255,255,.04);
+    color:var(--fantasma);border-radius:99px;padding:9px 13px;font-size:.82rem;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:.18s}
+  .chip[aria-pressed=true]{background:var(--oro);color:var(--noche);border-color:var(--oro)}
+
+  .utrc{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+  .utrc button{appearance:none;border:1px solid rgba(176,196,222,.35);background:rgba(255,255,255,.04);
+    color:var(--fantasma);border-radius:14px;padding:14px;cursor:pointer;font-family:inherit;text-align:left;transition:.18s}
+  .utrc button[aria-pressed=true]{border-color:var(--turquesa);background:rgba(78,205,196,.14);
+    box-shadow:0 0 0 3px rgba(78,205,196,.18)}
+  .utrc .u-k{font-weight:800;display:block}
+  .utrc .u-s{font-size:.76rem;color:var(--acero-claro)}
+
+  /* ============ Temporizador (ensayo del latido) ============ */
+  .timer{margin-top:8px;background:rgba(0,0,0,.18);border:1px solid rgba(176,196,222,.18);
+    border-radius:16px;padding:18px;text-align:center}
+  .timer .clock{font-family:'Anton';font-size:2.4rem;color:var(--turquesa)}
+  .timer .prompt{min-height:2.6em;font-weight:600;color:var(--fantasma);margin:8px 0;transition:opacity .4s}
+  .pbar{height:7px;border-radius:99px;background:rgba(176,196,222,.2);overflow:hidden;margin-top:4px}
+  .pbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--turquesa),var(--oro));transition:width .25s linear}
+
+  /* ============ Botones ============ */
+  .btn{appearance:none;border:0;border-radius:14px;padding:15px 18px;font-family:inherit;font-weight:800;
+    font-size:1rem;cursor:pointer;width:100%;transition:transform .12s,filter .18s;display:flex;
+    align-items:center;justify-content:center;gap:9px}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--oro);color:var(--noche)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--fantasma);border:1px solid rgba(176,196,222,.3)}
+  .btn-wa{background:#25D366;color:#062b16}
+  .btn-row{display:flex;gap:10px;margin-top:14px}
+  .btn-row .btn{width:auto;flex:1}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .valida{margin-top:12px;font-size:.86rem;font-weight:600;color:var(--coral);min-height:1.2em;
+    display:flex;gap:8px;align-items:flex-start}
+  .valida.ok{color:var(--turquesa)}
+
+  /* ============ Navegación inferior ============ */
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:40;
+    background:linear-gradient(0deg,#061d52 70%,rgba(6,29,82,0));padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
+  .nav-inner{max-width:var(--max);margin:0 auto;display:flex;gap:10px}
+  .nav .btn{font-size:.95rem;padding:14px}
+  .nav .btn-back{flex:0 0 46px;width:46px;padding:0}
+
+  /* ============ Modal portal ============ */
+  .portal{position:fixed;inset:0;z-index:60;background:rgba(4,18,52,.92);backdrop-filter:blur(6px);
+    display:grid;place-items:center;padding:22px;animation:rise .4s}
+  .portal .card{max-width:380px;width:100%;text-align:center;border-color:var(--oro)}
+  .portal .eyebrow{justify-content:center;margin-bottom:6px}
+  .portal h2{font-family:'Anton';text-transform:uppercase;font-size:2.1rem;line-height:.95;margin:6px 0}
+  .portal h2 b{color:var(--coral)}
+  .portal p{color:var(--acero-claro);font-size:.92rem;margin:10px 0 4px}
+  .hidden{display:none!important}
+
+  .footer-brand{text-align:center;color:var(--acero-claro);font-size:.7rem;letter-spacing:.06em;
+    margin-top:26px;padding-top:18px;border-top:1px solid rgba(176,196,222,.14)}
+  .footer-brand .tags{color:var(--pizarra);margin-top:6px;font-size:.66rem}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== PORTAL DE ENTRADA ===================== -->
+<div class="portal" id="portal">
+  <div class="card">
+    <div class="eyebrow">Alianza por la vida</div>
+    <div class="heart-wrap"><div class="heart-pulse">
+      <svg class="heart" viewBox="0 0 100 100" aria-label="Corazón con latido">
+        <path d="M50 86 C18 64 6 44 6 28 C6 14 17 6 28 6 C38 6 46 13 50 22 C54 13 62 6 72 6 C83 6 94 14 94 28 C94 44 82 64 50 86 Z"
+              fill="#FF6B6B"/>
+        <path class="beat-path" d="M20 50 L36 50 L43 34 L52 66 L60 50 L80 50"/>
+      </svg>
+    </div></div>
+    <div class="eyebrow" style="margin-bottom:2px">Campaña con el poder de la gente</div>
+    <h2>Me la juego<br><b>por la vida</b></h2>
+    <p>Antes de un argumento, esta es una experiencia. La gente no cambia de opinión por lo que lee en una pantalla: cambia cuando alguien de confianza le habla de frente.</p>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="entrar()">Entrar y empezar</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ===================== HEADER ===================== -->
+  <header class="top">
+    <div class="brand-row">
+      <div class="brand">
+        <svg class="dove" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 30c8 2 14-1 20-8 4-5 9-8 15-7-2 4-2 7 1 11-5 3-11 4-17 3 3 3 8 4 13 3-6 6-15 8-23 4-6-3-9-6-9-9z" fill="#F9F8FF"/>
+          <circle cx="40" cy="16" r="1.6" fill="#082567"/>
+        </svg>
+        <div>
+          <div class="pacto">ALIANZA</div>
+          <div class="h">POR LA VIDA</div>
+        </div>
+      </div>
+      <button class="sound-btn" id="soundBtn" onclick="toggleLatido()" title="Latido de fondo" aria-label="Activar latido de fondo">♥</button>
+    </div>
+    <div class="steps" id="steps">
+      <div class="step-dot"><span></span></div>
+      <div class="step-dot"><span></span></div>
+      <div class="step-dot"><span></span></div>
+      <div class="step-dot"><span></span></div>
+      <div class="step-dot"><span></span></div>
+    </div>
+    <div class="step-label" id="stepLabel">Bienvenida</div>
+  </header>
+
+  <main>
+    <!-- ============ PASO 0 · INICIO ============ -->
+    <section class="screen active" data-label="Bienvenida">
+      <div class="eyebrow" style="margin-top:6px">Juguémonosla por la vida en las calles</div>
+      <h1 class="hero display">
+        <span class="l1">5 tips</span><br>
+        <span class="l2">para conversar</span><br>
+        <span class="l3">sin confrontar</span>
+      </h1>
+      <p class="sub">Una guía sencilla para escuchar, resolver dudas y crear conciencia desde el respeto.</p>
+      <div class="central">
+        <span class="tag">Mensaje central</span>
+        <p><span class="star">✦</span> Las peleas no dan votos: el respeto, la escucha y una actitud esperanzada <span class="quote-key">sí</span> <span class="star">✦</span></p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <p style="font-weight:600">Vas a recorrer cuatro momentos: <b>la herida</b> de la confrontación, el <b>porqué</b> de otra vía, el <b>método</b> de los 5 tips y tu <b>compromiso</b> con el territorio.</p>
+        <p class="hint">Recórrela con la piel, no solo con los ojos.</p>
+      </div>
+      <div class="footer-brand">
+        Material pedagógico para el diálogo ciudadano
+        <div class="tags">Sistema Operativo Vivo ALPHA · «La Jugada Maestra»</div>
+      </div>
+    </section>
+
+    <!-- ============ PASO 1 · LA HERIDA ============ -->
+    <section class="screen" data-label="La herida" data-acento="coral">
+      <div class="eyebrow" style="margin-top:6px">Momento 1 · La herida</div>
+      <h1 class="hero display" style="font-size:clamp(2.2rem,11vw,2.9rem)">
+        <span class="l1">Pelear</span><br><span class="l2">cierra puertas</span>
+      </h1>
+      <p class="sub">Cada discusión que ganamos en la calle a gritos, la perdemos en la urna. La confrontación no convence: endurece. Cuando atacamos a alguien por dudar, no defiende una idea, se defiende a sí mismo.</p>
+      <div class="card">
+        <div class="point" style="background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3)">
+          <div class="ic" style="background:var(--coral)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div><h4 style="color:#fff">Lo que pasa cuando confrontamos</h4>
+            <p style="color:#ffd9d9">El otro deja de escuchar el mensaje y empieza a defender su orgullo. El dato rebota; la herida queda.</p></div>
+        </div>
+      </div>
+      <div class="central">
+        <span class="tag">La pregunta</span>
+        <p><span class="star">✦</span> ¿Y si la próxima conversación difícil la ganamos escuchando? <span class="star">✦</span></p>
+      </div>
+    </section>
+
+    <!-- ============ PASO 2 · RECONOCIMIENTO (CIENCIA) ============ -->
+    <section class="screen" data-label="El porqué" data-acento="turquesa">
+      <div class="eyebrow" style="margin-top:6px">Momento 2 · El reconocimiento</div>
+      <h1 class="hero display" style="font-size:clamp(2.2rem,11vw,2.9rem)">
+        <span class="l1">¿Por qué</span><br><span class="l2">funciona esto?</span>
+      </h1>
+      <p class="sub">La ciencia y la historia lo confirman: la gente cambia cuando alguien de confianza le habla de frente, le cuenta algo que no sabía y le hace <b>sentir</b> algo nuevo.</p>
+
+      <div class="sci"><div class="who">GANZ</div><div>
+        <h4>La historia mueve a la acción</h4>
+        <p>Marshall Ganz organizó campañas de base históricas. Mostró que <b>una historia personal unida a un valor colectivo</b> moviliza de forma irreversible. Obama lo usó para ganar lo improbable.</p></div></div>
+
+      <div class="sci"><div class="who">LAKOFF</div><div>
+        <h4>Los marcos no se cambian con datos</h4>
+        <p>El lingüista de Berkeley demostró que los marcos mentales se mueven con <b>narrativas que tocan valores profundos</b>, no con cifras ni redes. No basta tener razón: hay que hacer sentir esa razón.</p></div></div>
+
+      <div class="sci"><div class="who">CIAL&shy;DINI</div><div>
+        <h4>Un vecino convence más que mil avisos</h4>
+        <p>El mayor investigador de la influencia comprobó que la <b>prueba social cercana</b> es lo más poderoso: cuando alguien de tu entorno cambia, tú cambias.</p></div></div>
+
+      <div class="sci"><div class="who">HAIDT</div><div>
+        <h4>Primero el corazón, luego la razón</h4>
+        <p>Las decisiones políticas se toman primero <b>con la emoción</b> y después se justifican con argumentos. Por eso cada conversación debe ser primero una experiencia emocional verdadera.</p></div></div>
+
+      <div class="central" style="border-color:var(--turquesa)">
+        <span class="tag" style="background:var(--turquesa)">En una frase</span>
+        <p style="font-size:1.25rem"><span class="star" style="color:var(--turquesa)">✦</span> No basta tener razón: hay que hacerla sentir <span class="star" style="color:var(--turquesa)">✦</span></p>
+      </div>
+    </section>
+
+    <!-- ============ PASO 3 · DESPERTAR (5 TIPS) ============ -->
+    <section class="screen" data-label="Los 5 tips" data-acento="oro">
+      <div class="eyebrow" style="margin-top:6px">Momento 3 · El método</div>
+      <h1 class="hero display" style="font-size:clamp(2.1rem,10vw,2.7rem)">
+        <span class="l1">Los 5 tips</span><br><span class="l2">en tus manos</span>
+      </h1>
+      <p class="sub">Toca cada tip para abrirlo. Llévalos a la calle como quien lleva las manos: para abrir puertas, no para cerrar el puño.</p>
+      <div id="tips"></div>
+    </section>
+
+    <!-- ============ PASO 4 · SEMILLA (COMPROMISO) ============ -->
+    <section class="screen" data-label="Tu compromiso" data-acento="oro">
+      <div class="eyebrow" style="margin-top:6px">Momento 4 · La semilla</div>
+      <h1 class="hero display" style="font-size:clamp(2.1rem,10vw,2.7rem)">
+        <span class="l1">Cuenta</span><br><span class="l2">tu historia</span>
+      </h1>
+      <p class="sub">Como voluntario o voluntaria, también puedes contar que alguna vez tuviste dudas. Tu experiencia conecta con las preguntas reales de otra persona.</p>
+
+      <div class="card">
+        <label class="fld">
+          <span class="lab">Tu nombre o cómo te conocen en el territorio</span>
+          <textarea id="nombre" rows="1" placeholder="Ej.: Sandra, del barrio La Esperanza"></textarea>
+        </label>
+
+        <label class="fld">
+          <span class="lab">Tu historia: ¿qué te hizo cambiar de opinión y por qué hoy decides apoyar?</span>
+          <textarea id="historia" rows="4" placeholder="Cuéntalo en tus palabras, como se lo dirías a un vecino..."></textarea>
+          <span class="hint">Reconocer tus propias dudas hace que el otro baje la guardia.</span>
+        </label>
+
+        <div class="fld">
+          <span class="lab">Elige el tip que vas a practicar primero</span>
+          <div class="tip-pick" id="pick"></div>
+        </div>
+
+        <div class="fld">
+          <span class="lab">Tu compromiso de seguimiento</span>
+          <div class="utrc" id="utrc">
+            <button type="button" data-u="Diaria" onclick="setUTRC(this)"><span class="u-k">Revisión diaria</span><span class="u-s">Cada día reviso mi avance y tengo al menos una conversación</span></button>
+          </div>
+        </div>
+
+        <label class="fld">
+          <span class="lab">Fecha de tu primera conversación</span>
+          <input type="date" id="fecha">
+        </label>
+      </div>
+
+      <!-- Ensayo del latido (temporizador pedagógico) -->
+      <div class="card" style="margin-top:14px">
+        <span class="lab" style="font-weight:800">Ensayo del latido (opcional)</span>
+        <p class="hint" style="margin-top:0">75 segundos para imaginar esa conversación antes de tenerla. Respira y deja que el momento pase por la piel.</p>
+        <div class="timer">
+          <div class="clock" id="clock">1:15</div>
+          <div class="prompt" id="prompt">Toca «Empezar» cuando estés listo</div>
+          <div class="pbar"><span id="pbar"></span></div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="timerBtn" onclick="toggleTimer()">Empezar ensayo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidencia -->
+      <div class="card" style="margin-top:14px">
+        <span class="lab" style="font-weight:800">Sella tu compromiso</span>
+        <p class="hint" style="margin-top:0">Genera tu declaración para imprimirla y pegarla en tu comunidad, o compártela por WhatsApp con tu grupo.</p>
+        <div id="valida" class="valida" aria-live="polite"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="generarPDF()">Construir mi declaración (PDF)</button>
+        <button class="btn btn-wa" style="margin-top:10px" onclick="enviarWhatsApp()">Compartir por WhatsApp</button>
+      </div>
+
+      <!-- Cierre / firma -->
+      <div class="heart-wrap" style="margin-top:26px"><div class="heart-pulse">
+        <svg class="heart" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 86 C18 64 6 44 6 28 C6 14 17 6 28 6 C38 6 46 13 50 22 C54 13 62 6 72 6 C83 6 94 14 94 28 C94 44 82 64 50 86 Z" fill="#FF6B6B"/>
+          <path class="beat-path" d="M20 50 L36 50 L43 34 L52 66 L60 50 L80 50"/>
+        </svg>
+      </div></div>
+      <div class="slogan">Me la juego <b>por la vida</b></div>
+      <div class="footer-brand">
+        Alianza por la vida · Material pedagógico para el diálogo ciudadano
+        <div class="tags">#PedagogíaConElArtEZano · #ElCuerpoDeEsperanzía · #LaJugadaMaestra</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== NAV INFERIOR ===================== -->
+<div class="nav" id="nav">
+  <div class="nav-inner">
+    <button class="btn btn-ghost btn-back" id="backBtn" onclick="ir(-1)" aria-label="Atrás">‹</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="ir(1)">Comenzar el recorrido</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATOS DE LOS 5 TIPS (de las infografías) ================= */
+const TIPS = [
+  { n:"01", k:"Convencer, no confrontar", s:"Escuchar abre puertas",
+    points:[
+      {ic:"smile", c:"#FFD700", t:"Buena actitud", d:"Sonríe y trata a cada persona con afecto, respeto y cariño."},
+      {ic:"hands", c:"#4682B4", t:"Calma ante la agresión", d:"Responde con respeto y calidez. La confrontación cierra puertas; la escucha las abre."},
+      {ic:"q", c:"#0F52BA", t:"Abre con preguntas", d:"Pregunta: ¿qué te preocupa de nuestra propuesta?, ¿en qué tema tienes más dudas?"}
+    ]},
+  { n:"02", k:"Prepárate para dialogar", s:"Preparación con honestidad",
+    points:[
+      {ic:"list", c:"#4682B4", t:"Conoce los logros", d:"Prepara los principales logros del gobierno del cambio para explicarlos con claridad."},
+      {ic:"chat", c:"#FFD700", t:"Conecta propuestas", d:"Identifica las propuestas de Iván Cepeda y Aida, y cómo se relacionan con la vida cotidiana."},
+      {ic:"flag", c:"#2e8b57", t:"Reconoce lo pendiente", d:"No se trata de decir que todo es perfecto: reconoce que aún hay mucho por mejorar."}
+    ]},
+  { n:"03", k:"Escuchar también convence", s:"Una conversación amorosa no es condescendiente",
+    points:[
+      {ic:"smile", c:"#0F52BA", t:"Sin descalificar", d:"No creas que alguien es bruto, tonto o alienado porque está indeciso o porque no va a votar."},
+      {ic:"chat", c:"#2e8b57", t:"Confía en el diálogo", d:"Una conversación respetuosa resuelve dudas, transforma percepciones y abre caminos de esperanza."},
+      {ic:"q", c:"#FFD700", t:"Escucha, pregunta, responde", d:"Hazlo sin imponer. Acompañar no es bajarle el tono a nadie: es caminar a su lado."}
+    ]},
+  { n:"04", k:"Cuenta tu historia", s:"Reconoce tus dudas",
+    points:[
+      {ic:"chat", c:"#5b3fb0", t:"Reconoce tus dudas", d:"Cuenta que alguna vez tú también dudaste. Explica qué te hizo cambiar de opinión y por qué hoy decides apoyar."},
+      {ic:"hands", c:"#FFD700", t:"Conecta desde lo vivido", d:"Tu experiencia puede conectar con las preguntas reales de otra persona mejor que cualquier dato."}
+    ]},
+  { n:"05", k:"Preguntas y respuestas claras", s:"Lee el contexto, responde corto",
+    points:[
+      {ic:"eye", c:"#FFD700", t:"Lee el contexto", d:"Observa edad, territorio, género, clase social y contexto para orientar mejor el diálogo."},
+      {ic:"chat", c:"#5b3fb0", t:"Responde corto", d:"Da respuestas breves y contundentes sobre logros, propuestas y acciones concretas."},
+      {ic:"star", c:"#0F52BA", t:"Aclaración importante", d:"Nuestra propuesta respeta la democracia, el equilibrio de poderes y todas las voces. Buscamos paz, justicia social y garantías para todos y todas."}
+    ]}
+];
+
+const ICONS = {
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  hands:'<path d="M12 7c1-2 4-2 4 1 0 2-4 5-4 5s-4-3-4-5c0-3 3-3 4-1Z" fill="#fff"/><path d="M5 14s2 3 7 3 7-3 7-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 16.5h.01" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  chat:'<path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h.01M12 10h.01M16 10h.01" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  flag:'<path d="M6 21V4M6 4h11l-2 4 2 4H6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" fill="#fff"/>',
+  star:'<path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1L12 3Z"/>'
+};
+
+function svgIcon(name){ return '<svg viewBox="0 0 24 24" fill="currentColor">'+(ICONS[name]||ICONS.chat)+'</svg>'; }
+
+/* ============ Render de tips (acordeón) ============ */
+function renderTips(){
+  const wrap = document.getElementById('tips');
+  wrap.innerHTML = TIPS.map((t,i)=>`
+    <div class="tip" id="tip${i}">
+      <button class="tip-head" onclick="toggleTip(${i})" aria-expanded="false">
+        <span class="tip-num">${t.n}</span>
+        <span class="tip-title"><span class="k">${t.k}</span><span class="s">${t.s}</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="tip-body"><div class="tip-body-inner">
+        ${t.points.map(p=>`
+          <div class="point">
+            <div class="ic" style="background:${p.c}">${svgIcon(p.ic)}</div>
+            <div><h4>${p.t}</h4><p>${p.d}</p></div>
+          </div>`).join('')}
+      </div></div>
+    </div>`).join('');
+
+  // chips para elegir tip a practicar
+  document.getElementById('pick').innerHTML = TIPS.map((t,i)=>
+    `<button class="chip" data-i="${i}" aria-pressed="false" onclick="pickTip(${i})">${t.n} · ${t.k}</button>`).join('');
+}
+function toggleTip(i){
+  const el=document.getElementById('tip'+i), body=el.querySelector('.tip-body'), btn=el.querySelector('.tip-head');
+  const open=el.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open);
+  body.style.maxHeight = open ? body.scrollHeight+'px' : 0;
+}
+
+/* ============ Navegación entre momentos ============ */
+const screens=[...document.querySelectorAll('.screen')];
+const ACENTOS={coral:'#FF6B6B',turquesa:'#4ECDC4',oro:'#FFD700'};
+let paso=0;
+const NEXT_LABELS=['Comenzar el recorrido','Ver el porqué','Conocer los 5 tips','Hacer mi compromiso','Sellar mi compromiso'];
+
+function pintarAcento(){
+  const a=screens[paso].dataset.acento;
+  const col= a?ACENTOS[a]:'#FFD700';
+  document.documentElement.style.setProperty('--acento',col);
+  document.documentElement.style.setProperty('--acento-suave',col+'2b');
+}
+function render(){
+  screens.forEach((s,i)=>s.classList.toggle('active',i===paso));
+  const dots=[...document.querySelectorAll('.step-dot')];
+  dots.forEach((d,i)=>{d.classList.toggle('done',i<paso);d.classList.toggle('active',i===paso)});
+  document.getElementById('stepLabel').textContent=screens[paso].dataset.label;
+  document.getElementById('backBtn').style.visibility = paso===0?'hidden':'visible';
+  document.getElementById('nextBtn').textContent = paso===screens.length-1?'Volver al inicio':NEXT_LABELS[paso];
+  pintarAcento();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function ir(d){
+  if(paso===screens.length-1 && d===1){ paso=0; render(); return; }
+  paso=Math.max(0,Math.min(screens.length-1,paso+d));
+  render();
+}
+function entrar(){ document.getElementById('portal').classList.add('hidden'); }
+
+/* ============ Estado del compromiso ============ */
+const estado={ tip:null, utrc:null };
+function pickTip(i){
+  estado.tip=i;
+  document.querySelectorAll('#pick .chip').forEach(c=>c.setAttribute('aria-pressed', c.dataset.i==i));
+  limpiarValida();
+}
+function setUTRC(btn){
+  estado.utrc=btn.dataset.u;
+  document.querySelectorAll('#utrc button').forEach(b=>b.setAttribute('aria-pressed', b===btn));
+  limpiarValida();
+}
+
+/* fecha mínima = hoy */
+(function initFecha(){
+  const f=document.getElementById('fecha');
+  const hoy=new Date(); hoy.setMinutes(hoy.getMinutes()-hoy.getTimezoneOffset());
+  f.min=hoy.toISOString().slice(0,10);
+})();
+
+/* ============ Validación transformadora ALPHA ============ */
+function mostrarValida(msg,ok){
+  const v=document.getElementById('valida');
+  v.className='valida'+(ok?' ok':'');
+  v.innerHTML=(ok?'✦ ':'▸ ')+msg;
+}
+function limpiarValida(){ const v=document.getElementById('valida'); v.textContent=''; v.className='valida'; }
+
+function validar(){
+  if(estado.tip===null){ mostrarValida('«Elige primero el tip que vas a practicar» — un compromiso sin foco se diluye.'); return false; }
+  if(!estado.utrc){ mostrarValida('«Activa tu compromiso de revisión diaria» — el seguimiento de cada día es lo que sostiene la palabra dada.'); return false; }
+  const fecha=document.getElementById('fecha').value;
+  if(!fecha){ mostrarValida('«Tu compromiso aún no tiene fecha» — el compromiso sin fecha es solo una intención.'); return false; }
+  return true;
+}
+
+/* ============ Limpieza de texto para PDF (regla crítica jsPDF) ============ */
+function limpiarTextoParaPDF(t){
+  if(!t) return '';
+  return t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\uFE0F]/gu,'')
+          .replace(/[^\x00-\xFF]/g,'') /* fuera de Latin-1 */
+          .trim();
+}
+function fechaLarga(iso){
+  if(!iso) return '';
+  const [y,m,d]=iso.split('-');
+  const mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+m-1];
+  return `${+d} de ${mes} de ${y}`;
+}
+
+/* ============ PDF (jsPDF) ============ */
+function generarPDF(){
+  if(!validar()) return;
+  mostrarValida('Construyendo la evidencia de tu compromiso...', true);
+
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=18, cw=W-M*2;
+  let y=0;
+
+  const nombre = document.getElementById('nombre').value || 'Voluntario/a de la Alianza por la vida';
+  const historia = document.getElementById('historia').value || '';
+  const tip = TIPS[estado.tip];
+  const fecha = document.getElementById('fecha').value;
+
+  // Cabecera
+  doc.setFillColor(8,37,103); doc.rect(0,0,W,46,'F');
+  doc.setFillColor(15,82,186); doc.rect(0,44,W,2,'F');
+  doc.setTextColor(255,215,0); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text(limpiarTextoParaPDF('ALIANZA POR LA VIDA'),M,18);
+  doc.setTextColor(249,248,255); doc.setFontSize(20);
+  doc.text(limpiarTextoParaPDF('Me la juego por la vida'),M,30);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(176,196,222);
+  doc.text(limpiarTextoParaPDF('Declaracion de compromiso para el dialogo ciudadano'),M,38);
+  y=60;
+
+  // Datos
+  function bloque(titulo, cuerpo, alto){
+    doc.setFillColor(244,246,252); doc.roundedRect(M,y,cw,alto,3,3,'F');
+    doc.setTextColor(15,82,186); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+    doc.text(limpiarTextoParaPDF(titulo.toUpperCase()),M+5,y+8);
+    doc.setTextColor(35,49,79); doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    const lineas=doc.splitTextToSize(limpiarTextoParaPDF(cuerpo),cw-10);
+    doc.text(lineas,M+5,y+16);
+    y+=alto+6;
+  }
+
+  bloque('Voluntario / Voluntaria', nombre, 22);
+  bloque('Tip que voy a practicar primero', `${tip.n} - ${tip.k}: ${tip.s}.`, 28);
+
+  if(historia.trim()){
+    const lineas=doc.splitTextToSize(limpiarTextoParaPDF(historia),cw-10);
+    bloque('Mi historia', historia, 18+lineas.length*5);
+  }
+
+  // Compromiso destacado
+  doc.setFillColor(15,82,186); doc.roundedRect(M,y,cw,30,3,3,'F');
+  doc.setTextColor(255,215,0); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+  doc.text(limpiarTextoParaPDF('MI COMPROMISO'),M+5,y+8);
+  doc.setTextColor(249,248,255); doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  doc.text(limpiarTextoParaPDF(`Tendre mi primera conversacion el ${fechaLarga(fecha)}.`),M+5,y+16);
+  doc.text(limpiarTextoParaPDF(`Rendire cuentas al territorio de forma ${estado.utrc.toLowerCase()}.`),M+5,y+23);
+  y+=38;
+
+  // Cierre
+  doc.setTextColor(112,128,144); doc.setFontSize(9);
+  doc.text(doc.splitTextToSize(limpiarTextoParaPDF('Las peleas no dan votos: el respeto, la escucha y una actitud esperanzada si.'),cw),M,y);
+  y+=14;
+  doc.setDrawColor(176,196,222); doc.line(M,y,M+cw,y); y+=8;
+  doc.setTextColor(15,82,186); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text(limpiarTextoParaPDF('ALIANZA POR LA VIDA'),M,y);
+  doc.setTextColor(112,128,144); doc.setFont('helvetica','normal'); doc.setFontSize(8);
+  doc.text(limpiarTextoParaPDF('Material pedagogico para el dialogo ciudadano - La Jugada Maestra'),M,y+6);
+
+  const slug=(nombre.split(' ')[0]||'compromiso').toLowerCase().replace(/[^a-z0-9]/g,'');
+  doc.save(`compromiso-${slug}.pdf`);
+  mostrarValida('Tu declaración está lista para compartir con el territorio.', true);
+}
+
+/* ============ WhatsApp ============ */
+function enviarWhatsApp(){
+  if(!validar()) return;
+  const nombre=document.getElementById('nombre').value || 'Un voluntario/a de la Alianza';
+  const tip=TIPS[estado.tip];
+  const fecha=document.getElementById('fecha').value;
+  const msg =
+`💛 *Me la juego por la vida* 💛
+
+Soy ${nombre} y me comprometo a conversar sin confrontar.
+
+🗣️ Tip que practico: *${tip.n} · ${tip.k}*
+📅 Primera conversación: ${fechaLarga(fecha)}
+🔁 Rindo cuentas al territorio: ${estado.utrc}
+
+«Las peleas no dan votos: el respeto, la escucha y una actitud esperanzada sí.»
+
+#AlianzaPorLaVida`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  mostrarValida('Tu compromiso ya va camino al grupo.', true);
+}
+
+/* ============ Temporizador (ensayo del latido) ============ */
+const PROMPTS=[
+  'Imagina a esa persona frente a ti. ¿Quién es?',
+  'Respira. Sonríe antes de hablar.',
+  'Pregúntale: ¿qué te preocupa de verdad?',
+  'Escucha sin interrumpir. Solo escucha.',
+  'Recuerda tu propia duda de antes.'
+];
+let tDur=75, tLeft=75, tInt=null, tIdx=0;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function toggleTimer(){
+  const btn=document.getElementById('timerBtn');
+  if(tInt){ clearInterval(tInt); tInt=null; btn.textContent='Continuar'; return; }
+  if(tLeft<=0){ tLeft=tDur; tIdx=0; }
+  btn.textContent='Pausar';
+  paso_prompt();
+  tInt=setInterval(()=>{
+    tLeft--;
+    document.getElementById('clock').textContent=fmt(tLeft);
+    document.getElementById('pbar').style.width=(100*(tDur-tLeft)/tDur)+'%';
+    if(tLeft%15===0) paso_prompt();
+    if(tLeft<=0){
+      clearInterval(tInt); tInt=null;
+      document.getElementById('clock').textContent='0:00';
+      document.getElementById('prompt').textContent='Ya estás listo. Esa conversación te espera.';
+      btn.textContent='Repetir ensayo';
+    }
+  },1000);
+}
+function paso_prompt(){
+  const p=document.getElementById('prompt');
+  p.style.opacity=0;
+  setTimeout(()=>{ p.textContent=PROMPTS[tIdx%PROMPTS.length]; tIdx++; p.style.opacity=1; },300);
+}
+
+/* ============ Latido de fondo (WebAudio, opcional) ============ */
+let audioCtx=null, latidoOn=false, latidoTimer=null;
+function toggleLatido(){
+  const btn=document.getElementById('soundBtn');
+  if(latidoOn){ clearInterval(latidoTimer); latidoOn=false; btn.classList.remove('on'); return; }
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  latidoOn=true; btn.classList.add('on');
+  const golpe=(t,f,g)=>{
+    const o=audioCtx.createOscillator(), v=audioCtx.createGain();
+    o.frequency.value=f; o.type='sine'; o.connect(v); v.connect(audioCtx.destination);
+    v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+0.03);
+    v.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    o.start(t); o.stop(t+0.2);
+  };
+  const tic=()=>{ const t=audioCtx.currentTime; golpe(t,55,0.18); golpe(t+0.28,48,0.12); };
+  tic(); latidoTimer=setInterval(tic,1300);
+}
+
+/* ============ Init ============ */
+renderTips();
+render();
+</script>
+</body>
+</html>
